@@ -78,7 +78,19 @@ td b { color: var(--text); }
 .src-foot a { color: var(--muted-2); text-decoration: none; }
 .src-foot a:hover { color: var(--text); }
 
+/* ---- WhatsApp QR contact card (shared across all sourcing pages) ---- */
+.wa-qr-slot { margin: 0; }
+.wa-qr-card { display: flex; align-items: center; gap: 18px; border: 1px solid rgba(37,211,102,.35); border-radius: 16px; background: linear-gradient(145deg, rgba(37,211,102,.10), rgba(16,19,25,.9)); padding: 16px 18px; }
+.wa-qr-card .wa-qr-img { display: block; flex: 0 0 auto; width: 116px; border-radius: 12px; overflow: hidden; background: #fff; }
+.wa-qr-card .wa-qr-img img { display: block; width: 100%; height: auto; }
+.wa-qr-meta { display: grid; gap: 6px; min-width: 0; }
+.wa-qr-meta strong { color: var(--text); font-size: 16px; line-height: 1.3; }
+.wa-qr-meta span { color: var(--muted-2); font-size: 13.5px; line-height: 1.5; }
+.wa-qr-meta .wa-qr-loc { color: #25d366; font-size: 12.5px; font-weight: 600; }
+
 @media (max-width: 620px) {
   .src-nav a:not(.cta) { display: none; }
   .article { padding-top: 22px; }
+  .wa-qr-card { flex-direction: column; text-align: center; gap: 12px; }
+  .wa-qr-card .wa-qr-img { width: 140px; }
 }

@@ -12,5 +12,10 @@ window.SOURCING = {
   whatsapp: '',                    // e.g. '+234 800 123 4567' — blank hides the WhatsApp button
   whatsappText: 'Chat on WhatsApp',
   email: 'contact@silentjab.com',  // replace with your sourcing email
-  responseTime: 'within 24 hours'
+  responseTime: 'within 24 hours',
+  // WhatsApp QR code image — used on every /sourcing/ page.
+  // Paths are absolute from the site root so they work at any directory depth.
+  qrImage: '/assets/img/whatsapp-qr.jpg',
+  qrName: 'Uncle Run',
+  qrHint: 'Scan with your WhatsApp camera to get my number'
 };

@@ -36,6 +36,9 @@
 <link rel="stylesheet" href="../assets/home.css?v=12" />
 <script src="../assets/site-config.js"></script>
 <script src="../assets/site-head.js"></script>
+<script src="./sourcing-config.js"></script>
+<script src="./sourcing-qr.js"></script>
+<link rel="stylesheet" href="./sourcing.css" />
 <style>
   .src-head { border-bottom: 1px solid var(--stroke); background: rgba(6,7,10,.85); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); }
   .src-head .wrap { max-width: var(--maxw); margin: 0 auto; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
@@ -89,8 +92,8 @@
     <nav class="src-nav" aria-label="Sourcing">
       <a href="./">Guides</a>
       <a href="./import-from-china/">Import Guide</a>
-      <a href="./import-from-china/#how-it-works">How it works</a>
-      <a class="cta" href="./import-from-china/#get-a-quote">Get a quote</a>
+      <a href="./how-it-works/">How it works</a>
+      <a class="cta" href="./how-it-works/#contact">Get a quote</a>
     </nav>
   </div>
 </header>
@@ -101,11 +104,22 @@
   <p>Clear, step-by-step guides to finding suppliers, checking quality, shipping and clearing goods through African ports. Written for importers who want the real numbers, not the sales pitch.</p>
   <div class="src-actions">
     <a class="btn btn-primary" href="./import-from-china/">Read the complete import guide →</a>
-    <a class="btn btn-ghost" href="./import-from-china/#get-a-quote">Ask us to source it for you</a>
+    <a class="btn btn-ghost" href="./how-it-works/">See how shipping works →</a>
   </div>
 </section>
 
+<section style="max-width:560px;margin:0 auto 26px;padding:0 18px;">
+  <p style="text-align:center;color:#25d366;font-weight:700;font-size:14px;margin:0 0 10px;">👆 Scan to chat with Uncle Run — based in Shenzhen, ready to help with your order</p>
+  <div data-sourcing-qr></div>
+</section>
+
 <section class="src-grid">
+  <a class="src-card" href="./how-it-works/">
+    <span class="tag">Start here · Process</span>
+    <h2>How It Works: From Your Order to Your Door</h2>
+    <p>A visual 5-step flow — order on 1688/Taobao/Pinduoduo, ship to a Shenzhen or Guangzhou receiving address, consolidate at the 集运仓, then ship worldwide. Includes a direct WhatsApp contact in Shenzhen.</p>
+    <span class="more">See the process <span>→</span></span>
+  </a>
   <a class="src-card" href="./import-from-china/">
     <span class="tag">Start here · 2026</span>
     <h2>How to Import from China: A Step-by-Step Guide for African Buyers</h2>
