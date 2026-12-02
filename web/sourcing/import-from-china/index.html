@@ -52,21 +52,8 @@
 <script src="../../assets/site-config.js"></script>
 <script src="../../assets/site-head.js"></script>
 
-<!--
-  ============================================================
-  CONTACT DETAILS  —  EDIT THIS BLOCK TO SET YOUR OWN CTA
-  Replace whatsapp/email with your real sourcing contact details.
-  Every "Get a quote" button on this page reads from this object.
-  ============================================================
--->
-<script>
-window.SOURCING = {
-  whatsapp: '',              // e.g. '+234 800 123 4567'  (leave blank to hide WhatsApp button)
-  whatsappText: 'Chat on WhatsApp',
-  email: 'contact@silentjab.com', // replace with your sourcing email
-  responseTime: 'within 24 hours'
-};
-</script>
+<!-- Shared contact config for all /sourcing/ pages — edit sourcing/sourcing-config.js -->
+<script src="../sourcing-config.js"></script>
 
 <style>
   .src-head { border-bottom: 1px solid var(--stroke); background: rgba(6,7,10,.85); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); }
@@ -131,7 +118,13 @@ window.SOURCING = {
   .faq details[open] summary::after { content: '−'; }
   .faq details p { padding: 0 18px 16px; margin: 0; font-size: 14.5px; }
 
-  .backlink { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--stroke); font-size: 14px; }
+  .related { margin-top: 38px; padding-top: 22px; border-top: 1px solid var(--stroke); }
+  .related h2 { font-size: 16px; margin: 0 0 12px; }
+  .related ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .related li { padding: 0; }
+  .related a { font-size: 14.5px; font-weight: 600; }
+  .related a::before { content: '→ '; color: var(--red); }
+  .backlink { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--stroke); font-size: 14px; }
   .backlink a { color: var(--text); font-weight: 600; }
 
   .src-foot { max-width: var(--maxw); margin: 0 auto; padding: 26px 18px 40px; border-top: 1px solid var(--stroke); color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
@@ -306,6 +299,14 @@ window.SOURCING = {
     <p>Send us your product idea and target quantity. We'll find suppliers, check samples, ship and clear the goods, and give you one landed-cost price. Reply <span data-response>within 24 hours</span>.</p>
     <a class="cta-btn primary" data-wa href="mailto:contact@silentjab.com?subject=Sourcing%20quote%20request">Chat on WhatsApp</a>
     <a class="cta-btn ghost" data-mail href="mailto:contact@silentjab.com?subject=Sourcing%20quote%20request">Email us</a>
+  </div>
+
+  <div class="related">
+    <h2>Keep reading</h2>
+    <ul>
+      <li><a href="../verify-suppliers/">How to Verify a Chinese Supplier (7 checks before you pay)</a></li>
+      <li><a href="../shipping-to-africa/">Shipping from China to Africa: costs, times and ports</a></li>
+    </ul>
   </div>
 
   <p class="backlink">More guides: <a href="../">Sourcing home</a> · <a href="../../index.html">SilentJab main site</a></p>

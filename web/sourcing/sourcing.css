@@ -1,0 +1,84 @@
+/* SilentJab Sourcing — shared styles for /sourcing/ pages.
+   Uses the same design tokens (CSS vars) from home.css so the
+   section inherits the site look while staying self-contained. */
+
+.src-head { border-bottom: 1px solid var(--stroke); background: rgba(6,7,10,.85); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); }
+.src-head .wrap { max-width: var(--maxw); margin: 0 auto; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.src-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+.src-brand img { width: 30px; height: auto; }
+.src-brand .word { font-weight: 800; font-size: 18px; letter-spacing: -.02em; }
+.src-brand .sub { font-size: 11px; color: var(--muted); border-left: 1px solid var(--stroke-strong); padding-left: 10px; margin-left: 2px; letter-spacing: .04em; text-transform: uppercase; }
+.src-nav { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.src-nav a { color: var(--muted-2); text-decoration: none; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 8px; }
+.src-nav a:hover { background: var(--panel); color: var(--text); }
+.src-nav a.cta { background: var(--red); color: #fff; }
+.src-nav a.cta:hover { filter: brightness(1.08); }
+
+.crumbs { max-width: var(--maxw); margin: 0 auto; padding: 14px 18px 0; font-size: 12px; color: var(--muted); }
+.crumbs a { color: var(--muted-2); text-decoration: none; }
+.crumbs a:hover { color: var(--text); }
+.crumbs span { margin: 0 7px; opacity: .5; }
+
+.article { max-width: 760px; margin: 0 auto; padding: 30px 18px 70px; }
+.article .kicker { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--red); font-weight: 700; margin: 0 0 10px; }
+.article h1 { font-size: clamp(28px, 4.4vw, 42px); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; margin: 0 0 16px; }
+.article .lead { color: var(--muted-2); font-size: 17px; line-height: 1.68; margin: 0 0 22px; }
+.article .byline { font-size: 12px; color: var(--muted); margin: 0 0 26px; padding-bottom: 20px; border-bottom: 1px solid var(--stroke); }
+
+.article h2 { font-size: clamp(20px, 3vw, 26px); font-weight: 800; letter-spacing: -.01em; margin: 42px 0 14px; scroll-margin-top: 80px; }
+.article h3 { font-size: 17px; font-weight: 700; margin: 26px 0 10px; }
+.article p { color: var(--muted-2); font-size: 15.5px; line-height: 1.75; margin: 0 0 15px; }
+.article ul, .article ol { color: var(--muted-2); font-size: 15.5px; line-height: 1.7; margin: 0 0 16px; padding-left: 22px; }
+.article li { margin: 0 0 9px; padding-left: 4px; }
+.article li::marker { color: var(--red); }
+.article strong { color: var(--text); }
+.article a { color: var(--text); text-decoration: underline; text-decoration-color: var(--stroke-strong); text-underline-offset: 3px; }
+.article a:hover { text-decoration-color: var(--red); }
+
+.facts { border: 1px solid var(--stroke); border-radius: 16px; background: var(--panel); padding: 20px 22px; margin: 26px 0; }
+.facts h2 { margin: 0 0 14px; font-size: 17px; }
+.facts ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.facts li { padding-left: 0; font-size: 14.5px; }
+.facts li b { color: var(--red); }
+
+.cta-box { border: 1px solid rgba(255,90,106,.35); border-radius: 18px; background: linear-gradient(145deg, rgba(255,90,106,.12), rgba(16,19,25,.85)); padding: 26px; margin: 34px 0; }
+.cta-box h2 { margin: 0 0 10px; font-size: 22px; }
+.cta-box p { margin: 0 0 18px; }
+.cta-btn { display: inline-block; padding: 12px 20px; border-radius: 11px; font-size: 15px; font-weight: 700; text-decoration: none; margin: 0 8px 8px 0; }
+.cta-btn.primary { background: var(--red); color: #fff; }
+.cta-btn.primary:hover { filter: brightness(1.08); }
+.cta-btn.ghost { border: 1px solid var(--stroke-strong); color: var(--text); }
+.cta-btn.ghost:hover { background: var(--panel); }
+
+.tbl-wrap { overflow-x: auto; margin: 18px 0 24px; border: 1px solid var(--stroke); border-radius: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--stroke); color: var(--muted-2); vertical-align: top; }
+th { color: var(--text); font-weight: 700; background: rgba(255,255,255,.03); }
+tr:last-child td { border-bottom: none; }
+td b { color: var(--text); }
+
+.note { border-left: 3px solid var(--red); padding: 4px 0 4px 16px; margin: 18px 0; color: var(--muted-2); font-size: 14.5px; line-height: 1.7; }
+.faq details { border: 1px solid var(--stroke); border-radius: 12px; margin-bottom: 10px; background: var(--panel); }
+.faq summary { cursor: pointer; padding: 15px 18px; font-weight: 700; font-size: 15px; color: var(--text); list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; float: right; color: var(--red); font-size: 18px; line-height: 1; }
+.faq details[open] summary::after { content: '−'; }
+.faq details p { padding: 0 18px 16px; margin: 0; font-size: 14.5px; }
+
+.related { margin-top: 38px; padding-top: 22px; border-top: 1px solid var(--stroke); }
+.related h2 { font-size: 16px; margin: 0 0 12px; }
+.related ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.related li { padding: 0; }
+.related a { font-size: 14.5px; font-weight: 600; }
+.related a::before { content: '→ '; color: var(--red); }
+.backlink { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--stroke); font-size: 14px; }
+.backlink a { color: var(--text); font-weight: 600; }
+
+.src-foot { max-width: var(--maxw); margin: 0 auto; padding: 26px 18px 40px; border-top: 1px solid var(--stroke); color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.src-foot a { color: var(--muted-2); text-decoration: none; }
+.src-foot a:hover { color: var(--text); }
+
+@media (max-width: 620px) {
+  .src-nav a:not(.cta) { display: none; }
+  .article { padding-top: 22px; }
+}
