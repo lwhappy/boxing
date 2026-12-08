@@ -270,7 +270,7 @@ function initScene() {
 
   clock = new THREE.Clock();
   const loader = new GLTFLoader();
-  loader.load('./assets/walking-lady.glb?v=3', (gltf) => {
+  loader.load('./assets/walking-lady.glb?v=4', (gltf) => {
     model = gltf.scene;
     model.scale.setScalar(1.55);
     clips = gltf.animations || [];
