@@ -71,7 +71,13 @@ window.PAGE = { section: 'guides', depth: 0, breadcrumb: [{ label: 'Guides' }, {
     max-width:480px;aspect-ratio:16/7;z-index:auto;margin:0 auto}
   .ft-stage canvas{pointer-events:none}
   .ft-stage .fight-orbit-hint{display:none}
-  .ko-slam{display:none}
+  .ko-slam{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5;
+    opacity:0;transition:opacity .4s ease}
+  .ko-slam.on{opacity:1}
+  .ko-slam span{font-size:clamp(48px,10vw,120px);font-weight:900;letter-spacing:.06em;color:#e23b3b;
+    text-shadow:0 6px 0 rgba(120,20,20,.25),0 12px 40px rgba(226,59,59,.35);
+    animation:ko-pop .45s cubic-bezier(.2,1.6,.4,1) both}
+  @keyframes ko-pop{from{transform:scale(2.6);opacity:0}to{transform:scale(1);opacity:1}}
   .ft-replay{display:none}
   .ft-stage.ft-docked .ft-replay{
     display:inline-flex;align-items:center;gap:6px;
@@ -202,7 +208,7 @@ window.PAGE = { section: 'guides', depth: 0, breadcrumb: [{ label: 'Guides' }, {
   <p>The <a class="inline-link" href="../combos/combo_jab_cross.html">jab-cross</a> works because the two punches share a rhythm: the jab occupies the eyes for the exact beats the cross needs to arrive. The cross also re-hides the jab — after the rear hand passes, the lead hand is already loaded again. Once you feel that hand-off, combinations stop being memorised patterns and become one continuous conversation, which is what the rest of the <a class="inline-link" href="../combos/">combination pages</a> build on.</p>
   <div class="guide-more">
     <h2>Watch it in 3D</h2>
-    <p>The animated exchange above puts both punches in a live bout: the jab measures the distance, the cross follows it home, and each fighter answers with the same 1–2. Replay it from the small stage, then open the <a class="inline-link" href="../moves/jab.html">jab</a> and <a class="inline-link" href="../moves/cross.html">cross</a> move pages for a closer, slower look at each punch.</p>
+    <p>The animated exchange above puts both punches in a live bout: the jab measures the distance, the cross follows it home, the other fighter answers with the same 1–2 — and then the first fighter fires two fast jab–cross combinations, the second ending with the cross that puts her down. Replay it from the small stage, then open the <a class="inline-link" href="../moves/jab.html">jab</a> and <a class="inline-link" href="../moves/cross.html">cross</a> move pages for a closer, slower look at each punch.</p>
   </div>
 </main>
 
@@ -220,6 +226,6 @@ window.PAGE = { section: 'guides', depth: 0, breadcrumb: [{ label: 'Guides' }, {
   }
 }
 </script>
-<script type="module" src="./jab-cross-bout.js?v=1"></script>
+<script type="module" src="./jab-cross-bout.js?v=2"></script>
 </body>
 </html>

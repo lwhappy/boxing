@@ -336,6 +336,10 @@ const HITS = {
   uppercut_rock: { frac: 0.314, atkBone: 'LeftHand',   defBone: 'Head',     dx: 0.24, fx: 'punch', snd: 'punch', react: 'hit-uppercut' },
   headkick_ko: { frac: 0.431, atkBone: 'RightToeBase', defBone: 'Head',   dx: 0, fx: 'ko', snd: 'ko',
                  react: 'hit-head', fall: 'knock-out', fallStart: 0.85, fallDelay: 0.30 },
+  /* final cross of the rapid chain: glove-to-head min measured at raw t=0.683
+   * of jab-cross (frac .30) with m=-.38 / w=.46; dx closes the remaining gap */
+  ko_cross_g: { frac: 0.30, atkBone: 'RightHand', defBone: 'Head', dx: 0.16, fx: 'ko', snd: 'ko',
+                react: 'hit-head', fall: 'knock-out', fallStart: 0.85, fallDelay: 0.30 },
 };
 /* FX style for the rocking uppercut (harder than a jab, no KO) */
 const FX_STYLE = {
@@ -373,24 +377,34 @@ const TL = [
   { t: 7.45, who: 'w', clip: 'guard', fade: 0.18 },
   { t: 7.65, who: 'm', clip: 'guard', fade: 0.20 },
 
-  /* the 1-2 — the whole reason the two punches belong together */
-  { t: 8.20, who: 'm', clip: 'jab-cross', x: -0.42, tweenDur: 0.22, clamp: true, hit: ['mjab2_g', 'mcross2_g'] },
-  { t: 8.85, who: 'w', clip: 'block', fade: 0.12, clamp: true },
-  { t: 9.65, who: 'w', clip: 'jab-cross', x: 0.46, tweenDur: 0.24, clamp: true, hit: ['wjab_g', 'wcross_g'] },
-  { t: 10.30, who: 'm', clip: 'block', fade: 0.12, clamp: true },
-  { t: 11.05, who: 'm', clip: 'guard', fade: 0.18 },
-  { t: 11.25, who: 'w', clip: 'guard', fade: 0.18 },
-  { t: 11.80, who: 'm', moveTo: 'out', hop: true, tweenDur: HOP_OUT.dur, hopH: HOP_OUT.h },
-  { t: 12.10, who: 'w', moveTo: 'out', hop: true, tweenDur: HOP_OUT.dur, hopH: HOP_OUT.h },
+  /* the 1-2 — twice in a row and faster; the second cross ends the exchange */
+  { t: 8.20, who: 'm', clip: 'jab-cross', x: -0.42, tweenDur: 0.20, clamp: true, rate: 1.25, hit: ['mjab2_g', 'mcross2_g'] },
+  { t: 9.40, who: 'm', clip: 'jab-cross', x: -0.38, tweenDur: 0.16, clamp: true, rate: 1.35, hit: ['mjab2_g', 'ko_cross_g'] },
+  { t: 99, ko: true },   // exact slam time patched in below (KO_SLAM_T)
+  /* aftermath: he stands over her, she stays down */
+  { t: 12.70, koOff: true },
+  { t: 13.20, who: 'm', clip: 'win', fade: 0.20, clamp: true },
+  { t: 14.30, who: 'm', clip: 'guard', fade: 0.18 },
+  { t: 14.60, who: 'm', moveTo: 'out', hop: true, tweenDur: HOP_OUT.dur, hopH: HOP_OUT.h },
 ];
-const END_T = 13.2;
+const END_T = 15.8;
 
-/* no knockout in this guide — keep the hooks exported with null values so
- * the shared QA helpers keep working */
-const KO_T = null;
-const KO_SLAM_T = null;
-const KO_FALL_DELAY = 0;
-const KO_CLIP_START = 0;
+/* KO timing: the final cross contacts her head, she recoils, then falls into
+ * the knock-out clip; the KO slam fires when her body reaches the mat. */
+let KO_T = null;
+{
+  const e = TL.find((b) => Array.isArray(b.hit) ? b.hit.includes('ko_cross_g') : b.hit === 'ko_cross_g');
+  const rawDur = CLIP_DUR[e.who][e.clip];
+  KO_T = e.t + Math.max(0, HITS.ko_cross_g.frac * rawDur - (e.start || 0)) / (TS * (e.rate || 1));
+}
+const KO_FALL_DELAY = HITS.ko_cross_g.fallDelay;
+const KO_CLIP_START = HITS.ko_cross_g.fallStart;
+const KO_SLAM_RAW = 2.32;
+const KO_SLAM_T = KO_T + KO_FALL_DELAY + Math.max(0, KO_SLAM_RAW - KO_CLIP_START) / TS;
+{
+  const koEntry = TL.find((b) => b.ko);
+  if (koEntry) koEntry.t = KO_SLAM_T;
+}
 
 /* derived contact list */
 const contacts = [];
@@ -745,11 +759,11 @@ function placeTag(el, fighter) {
 /* ---------- move labels (name of the strike that just landed) ---------- */
 const MOVE_LABEL = {
   jab_g: 'JAB', cross_g: 'CROSS', hook_g: 'LEAD HOOK', rhook_g: 'REAR HOOK',
-  mjab2_g: 'JAB', mcross2_g: 'CROSS', wjab_g: 'JAB', wcross_g: 'CROSS',
+  mjab2_g: 'JAB', mcross2_g: 'CROSS', wjab_g: 'JAB', wcross_g: 'CROSS', ko_cross_g: 'CROSS',
   rkick_g: 'ROUNDHOUSE', flying_g: 'FLYING KICK',
   uppercut_rock: 'UPPERCUT', headkick_ko: 'HEAD KICK',
 };
-const MOVE_TTL = { headkick_ko: 1.9, rkick_g: 1.4, flying_g: 1.4, uppercut_rock: 1.25, rhook_g: 1.05 };
+const MOVE_TTL = { headkick_ko: 1.9, ko_cross_g: 1.6, rkick_g: 1.4, flying_g: 1.4, uppercut_rock: 1.25, rhook_g: 1.05 };
 const moveEls = { m: moveBoxing, w: moveKick };
 
 function showMove(who, hname, t) {
