@@ -6,7 +6,7 @@
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="../assets/img/glove-512.png" />
 <title>How to Actually Land Punches in a Fight — Distance, Timing and Setup | SilentJab</title>
-<meta name="description" content="Punches land on setup, not on hope. The three ingredients — distance control, timing and forced reactions — explained with the six basic boxing punches." />
+<meta name="description" content="Punches land on setup, not on hope. The three ingredients — distance control, timing and forced reactions — explained with the six basic boxing punches and an animated three-beat exchange." />
 <link rel="canonical" href="https://silentjab.com/guides/land-punches-in-a-fight" />
 <meta property="og:url" content="https://silentjab.com/guides/land-punches-in-a-fight" />
 <meta property="og:type" content="article" />
@@ -39,6 +39,7 @@
 }
 </script>
 <link rel="stylesheet" href="../assets/home.css?v=11" />
+<link rel="stylesheet" href="../assets/fight.css?v=9" />
 <script>
 window.PAGE = { section: 'guides', depth: 0, breadcrumb: [{ label: 'Guides' }, { label: 'Landing Punches' }] };
 </script>
@@ -58,6 +59,73 @@ window.PAGE = { section: 'guides', depth: 0, breadcrumb: [{ label: 'Guides' }, {
   .inline-link:hover { text-decoration-color: var(--red); }
   .guide-more { border: 1px solid var(--stroke); border-radius: 16px; background: var(--panel); padding: 18px 22px; margin-top: 30px; }
   .guide-more h2 { margin: 0 0 10px; }
+
+  /* ---- animated three-beat bout (shares the fight-techniques engine) ---- */
+  .ft-stage{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;
+    max-width:none;aspect-ratio:auto;border:none;border-radius:0;
+    background:transparent;box-shadow:none;z-index:10}
+  .ft-stage::before{display:none}
+  body.ft-live .guide-main{opacity:1}
+  .guide-main{transition:opacity .5s ease}
+  .ft-stage.ft-docked{position:relative;inset:auto;width:100%;height:auto;
+    max-width:480px;aspect-ratio:16/7;z-index:auto;margin:0 auto}
+  .ft-stage canvas{pointer-events:none}
+  .ft-stage .fight-orbit-hint{display:none}
+  .ft-replay{display:none}
+  .ft-stage.ft-docked .ft-replay{
+    display:inline-flex;align-items:center;gap:6px;
+    position:absolute;right:10px;bottom:10px;z-index:6;
+    appearance:none;cursor:pointer;font:inherit;
+    font-size:12px;font-weight:700;letter-spacing:.04em;color:#fff;
+    padding:6px 13px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.28);
+    background:rgba(16,19,25,.55);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    transition:background .15s ease,border-color .15s ease}
+  .ft-stage.ft-docked .ft-replay:hover{background:rgba(16,19,25,.75);border-color:rgba(255,90,106,.7)}
+  .name-tag{position:absolute;transform:translate(-50%,-100%);padding:4px 10px;border-radius:999px;
+    font-size:12px;font-weight:700;letter-spacing:.08em;white-space:nowrap;pointer-events:none;
+    box-shadow:0 2px 10px rgba(20,30,45,.18)}
+  .name-tag.boxing{background:#1d4ed8;color:#fff}
+  .name-tag.kickboxing{background:#c2410c;color:#fff}
+  .ft-move{position:absolute;z-index:6;pointer-events:none;white-space:nowrap;opacity:0;
+    transition:opacity .14s ease;--a1:#5b9dff;--a2:#1240d8}
+  .ft-move.boxing{transform:translate(-100%,-50%)}
+  .ft-move.kickboxing{transform:translate(0,-50%);--a1:#ffb04a;--a2:#d0450a}
+  .ft-move.on{opacity:1}
+  .ft-move span{display:inline-block;
+    font-family:"Arial Black","Helvetica Neue",Impact,ui-sans-serif,-apple-system,sans-serif;
+    font-weight:900;font-style:italic;text-transform:uppercase;
+    letter-spacing:-.012em;line-height:.94;
+    padding:.13em .40em .19em .34em;
+    color:#fff;
+    background-image:
+      linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,0) 48%),
+      linear-gradient(102deg,var(--a1),var(--a2));
+    clip-path:polygon(.26em 0,100% 0,calc(100% - .26em) 100%,0 100%);
+    -webkit-text-stroke:1px rgba(8,12,22,.20);
+    text-shadow:0 .05em .08em rgba(0,0,0,.45),0 0 .55em rgba(255,255,255,.25);
+    filter:drop-shadow(0 .10em .28em rgba(0,0,0,.5))}
+  .ft-move.kickboxing span{clip-path:polygon(0 0,calc(100% - .26em) 0,100% 100%,.26em 100%)}
+  .ft-move.on span{animation:ft-move-slam .42s cubic-bezier(.16,1.35,.32,1) both}
+  .ft-move::after{content:"";position:absolute;top:50%;width:.34em;height:.34em;
+    background:var(--a1);transform:translateY(-50%) rotate(45deg);opacity:.85;
+    box-shadow:0 0 .5em rgba(255,255,255,.35)}
+  .ft-move.boxing::after{right:-.58em}
+  .ft-move.kickboxing::after{left:-.58em}
+  @keyframes ft-move-slam{
+    0%{transform:scale(1.4) rotate(-5deg);opacity:0;filter:blur(5px)}
+    52%{transform:scale(.97) rotate(1.2deg);opacity:1;filter:blur(0)}
+    76%{transform:scale(1.03) rotate(-.6deg)}
+    100%{transform:scale(1) rotate(0)}
+  }
+  .ko-slam{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5;
+    opacity:0;transition:opacity .4s ease}
+  .ko-slam.on{opacity:1}
+  .ko-slam span{font-size:clamp(48px,10vw,120px);font-weight:900;letter-spacing:.06em;color:#e23b3b;
+    text-shadow:0 6px 0 rgba(120,20,20,.25),0 12px 40px rgba(226,59,59,.35);
+    animation:ko-pop .45s cubic-bezier(.2,1.6,.4,1) both}
+  @keyframes ko-pop{from{transform:scale(2.6);opacity:0}to{transform:scale(1);opacity:1}}
 </style>
 <!-- Google AdSense -->
 <meta name="google-adsense-account" content="ca-pub-8470399807799168" />
@@ -101,6 +169,23 @@ window.PAGE = { section: 'guides', depth: 0, breadcrumb: [{ label: 'Guides' }, {
   <p class="kicker">Guide · Boxing fundamentals</p>
   <h1>How to Actually Land Punches in a Fight: Distance, Timing and Setup</h1>
   <p class="lead">On the heavy bag, everything lands. Against a person who does not want to be hit, almost nothing does — unless you stop throwing punches and start building the conditions they land in. Those conditions have three names: distance, timing and setup.</p>
+
+  <div class="fight-stage ft-stage" aria-label="Animated three-beat boxing exchange: distance, timing and setup">
+    <canvas id="ft-canvas"></canvas>
+    <div class="name-tag boxing" id="tag-boxing">ATTACKER</div>
+    <div class="name-tag kickboxing" id="tag-kickboxing">DEFENDER</div>
+    <div class="ft-move boxing" id="move-boxing" aria-hidden="true"><span></span></div>
+    <div class="ft-move kickboxing" id="move-kickboxing" aria-hidden="true"><span></span></div>
+    <div class="ko-slam" id="ko" aria-hidden="true"><span>KO</span></div>
+    <div class="fight-orbit-hint" aria-hidden="true">Drag to rotate · Scroll to zoom</div>
+    <button type="button" class="ft-replay" id="ft-replay" hidden>↻ Replay</button>
+    <div class="fight-loading" id="ft-loading">
+      <div class="ring"></div>
+      <span id="ft-loading-text">Loading the fighters…</span>
+    </div>
+    <div class="fight-error" id="ft-error" hidden></div>
+  </div>
+
   <h2>Distance: land with the last knuckles, not the fingertips</h2>
   <p>Most misses are distance errors wearing a disguise. A punch that lands on the fingertips or with the elbow half-bent was thrown from the wrong range — too close for a straight, too far for a hook. Learn the honest reach of each punch: the <a class="inline-link" href="../moves/jab.html">jab</a> owns the longest range, the <a class="inline-link" href="../moves/leadhook.html">lead hook</a> and <a class="inline-link" href="../moves/leaduppercut.html">uppercuts</a> own the shortest. The skill is not throwing further; it is arriving at the right range first — one step, one angle, one feint before the punch.</p>
 
@@ -124,7 +209,7 @@ window.PAGE = { section: 'guides', depth: 0, breadcrumb: [{ label: 'Guides' }, {
   <p>The <a class="inline-link" href="../training/">training mode</a> exists for exactly this loop: watch the defender, call the punch, see whether the story you told yourself was true. The <a class="inline-link" href="../training/">fight demo</a> shows the same six punches in a single practical scenario. Watch, predict, check. That feedback loop — not toughness — is what makes punches land.</p>
   <div class="guide-more">
     <h2>Watch it in 3D</h2>
-    <p>Reading about a punch is half the picture. The fight page lets you pick any of the six punches and watch it land on a live defender — the practical scenario this guide is about.</p>
+    <p>The animated bout above runs the guide's three beats in order: a long <a class="inline-link" href="../moves/jab.html">jab</a> caught at distance, the same jab repeated as the defender starts timing it, then the jab shown once more so her glove comes out — and the <a class="inline-link" href="../moves/rearuppercut.html">rear uppercut</a> climbs underneath it. Replay it from the small stage, then open the <a class="inline-link" href="../training/">training mode</a> to call the punch yourself.</p>
   </div>
 </main>
 
@@ -134,5 +219,14 @@ window.PAGE = { section: 'guides', depth: 0, breadcrumb: [{ label: 'Guides' }, {
 </footer>
 
 <script src="../assets/site-foot.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/three.module.min.js",
+    "three/addons/": "../vendor/three/addons/"
+  }
+}
+</script>
+<script type="module" src="./land-punches-bout.js?v=3"></script>
 </body>
 </html>
