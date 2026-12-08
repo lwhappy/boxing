@@ -104,13 +104,19 @@ bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
 print(f"head-top scale k={k:.5f}  (old bbox scale was {1/2.1334:.5f})")
 
 # ---- 2. calibrate bone positions to the visible body ---------------------
+# Snapshot every original z BEFORE touching anything. Shoulder -> Arm are
+# connected bones: moving the shoulder's tail auto-moves the arm's head, so
+# reading eb.head inside the loop and remapping it again double-shifts the
+# joint (0.71 -> 0.79 -> 0.869), which is what broke the arm chain and made
+# the shoulders/upper arms collapse when animated.
 bpy.context.view_layer.objects.active = arm
 bpy.ops.object.mode_set(mode="EDIT")
+snap = {eb.name: (eb.head.z, eb.tail.z, eb.use_connect) for eb in arm.data.edit_bones}
 for eb in arm.data.edit_bones:
-    for attr in ("head", "tail"):
-        v = getattr(eb, attr).copy()
-        v.z = remap(v.z, ZMAP_KEYS, ZMAP_VALS)
-        setattr(eb, attr, v)
+    hz, tz, connected = snap[eb.name]
+    eb.tail.z = remap(tz, ZMAP_KEYS, ZMAP_VALS)
+    if not connected:  # connected heads are driven by the parent tail
+        eb.head.z = remap(hz, ZMAP_KEYS, ZMAP_VALS)
 bpy.ops.object.mode_set(mode="OBJECT")
 for b in arm.data.bones:
     b.use_deform = is_deform_bone(b.name)
@@ -235,6 +241,21 @@ for filename, name in CLIPS:
     made.append(name)
 
 # ---- 5. export animated GLB -----------------------------------------------
+# IMPORTANT: every NLA track is active during the build, so the scene is in a
+# blended walk pose at frame 1.  export_apply=True would bake that pose into
+# the GLB bind pose, then Three.js would apply walk rotations on top of it ->
+# collapsed shoulders / twisted arms.  Reset to the TRUE fitted T-pose first.
+ad = arm.animation_data
+if ad:
+    ad.action = None
+    for t in ad.nla_tracks:
+        t.mute = True
+for pb in arm.pose.bones:
+    pb.matrix_basis.identity()
+bpy.context.scene.frame_set(1)
+bpy.context.view_layer.update()
+print("export bind pose reset: all NLA muted, pose cleared")
+
 import sys
 target = TEST if "--test" in sys.argv else OUT
 bpy.ops.object.select_all(action="DESELECT")
