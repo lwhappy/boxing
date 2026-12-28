@@ -3,17 +3,16 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="./assets/img/glove-512.png" />
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml" />
 <title>Boxing &amp; Kickboxing Simulator Online — Free to Play in Your Browser | SilentJab</title>
-<meta name="description" content="A free boxing & kickboxing simulator you play in your browser: spar a live opponent in the ring, then study the fight techniques behind every punch, kick, elbow and knee, plus ten real combinations with slow-motion technique notes." />
+<meta name="description" content="A free boxing & kickboxing heavy bag simulator you play in your browser: throw thirteen strikes — jabs, crosses, hooks, uppercuts, kicks, elbows and knees — at a storm-lit heavy bag, with technique notes for every shot." />
 <meta name="keywords" content="fight techniques, fighting techniques, boxing & kickboxing simulator, boxing simulator, kickboxing simulator, free boxing simulator, boxing game online, boxing & kickboxing game in browser, boxing & kickboxing moves, boxing & kickboxing combinations, boxing techniques, kickboxing techniques, boxing punches, how to throw a jab, cross punch, lead hook, rear hook, uppercut, roundhouse kick, elbow strike, knee strike, striking training" />
 <link rel="canonical" href="https://silentjab.com/" />
 <meta property="og:url" content="https://silentjab.com/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="SilentJab" />
 <meta property="og:title" content="Boxing &amp; Kickboxing Simulator Online — Free to Play in Your Browser" />
-<meta property="og:description" content="Spar a live opponent in your browser, then study the fight techniques behind every punch, kick, elbow and knee with slow-motion technique notes." />
+<meta property="og:description" content="Thirteen strikes, one heavy bag, a storm overhead. Boxing hands and kickboxing legs on the same bag — every shot explained as it lands." />
 <meta property="og:image" content="https://silentjab.com/assets/img/og-cover.jpg" />
 <meta name="twitter:image" content="https://silentjab.com/assets/img/og-cover.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -23,7 +22,7 @@
   "@type": "WebSite",
   "name": "SilentJab",
   "url": "https://silentjab.com/",
-  "description": "A free browser boxing & kickboxing simulator plus a technique reference — punches, kicks, elbows and knees, ten real combinations, and a sparring game against the machine. The sport section adds fitness basics in 3D: squats, planks and the farmer's carry.",
+  "description": "A free browser boxing & kickboxing heavy bag simulator and technique reference — throw thirteen strikes (jabs, crosses, hooks, uppercuts, kicks, elbows and knees) at a storm-lit heavy bag, with the technique behind every shot.",
   "inLanguage": "en"
 }
 </script>
@@ -42,333 +41,201 @@
   ]
 }
 </script>
-<script type="importmap">
-{
-  "imports": {
-    "three": "./vendor/three/three.module.min.js",
-    "three/addons/": "./vendor/three/addons/"
+<meta name="theme-color" content="#05070a" />
+<style>
+  :root{
+    --bg:#05070a; --ink:#e9eff4; --dim:#8d9aa5;
+    --bone:#dfe7ec; --steel:#a9bcc9;
+    --red:#c8452f; --red-dim:rgba(200,69,47,.4);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Roboto Mono",monospace;
+    --sans:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   }
-}
-</script>
-<link rel="stylesheet" href="./assets/home.css?v=20" />
-<script>
-window.PAGE = { section: 'home', depth: 0 };
-</script>
-<script src="./assets/site-config.js"></script>
-<script src="./assets/site-head.js"></script>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  /* the page's real H1 — the panel headline below is only the selected move */
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+  html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden}
+  body{overscroll-behavior:none}
+  #stage{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  #stage.dragging{cursor:grabbing}
+  #vignette{position:fixed;inset:0;pointer-events:none;z-index:2;
+    background:radial-gradient(115% 85% at 50% 44%,transparent 34%,rgba(0,0,0,.62) 100%)}
+  #flash{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;
+    background:radial-gradient(70% 60% at 58% 42%,rgba(214,235,255,.5),rgba(140,175,205,.16) 45%,transparent 72%)}
+  #flash.hit{animation:flashZ .55s ease-out}
+  @keyframes flashZ{0%{opacity:1}18%{opacity:.55}100%{opacity:0}}
 
+  /* ---------- loading curtain ---------- */
+  #loader{position:fixed;inset:0;z-index:8;pointer-events:none;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+    background:radial-gradient(125% 95% at 50% 44%,#0a1017 0%,#05070a 74%);
+    transition:opacity .55s ease,visibility .55s ease}
+  #loader.done{opacity:0;visibility:hidden}
+  #loader .ld-name{font-family:var(--serif);font-size:20px;letter-spacing:.01em;color:var(--bone)}
+  #loader .ld-name em{font-style:italic;color:var(--red)}
+  #loader .ld-bar{position:relative;width:196px;height:2px;background:rgba(210,224,235,.13);overflow:hidden}
+  #loader .ld-bar i{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 50%;
+    transform:scaleX(0);background:linear-gradient(90deg,rgba(200,69,47,.4),var(--red));
+    transition:transform .28s ease}
+  #loader.pending .ld-bar i{animation:ldPulse 1.2s ease-in-out infinite;transition:none}
+  @keyframes ldPulse{0%{transform:scaleX(.04);opacity:.5}60%{transform:scaleX(.68);opacity:1}100%{transform:scaleX(.92);opacity:0}}
+  #loader .ld-note{font-family:var(--mono);font-size:9px;letter-spacing:.24em;text-transform:uppercase;
+    color:#5f6d78;min-height:11px}
+  #loader.err .ld-name em{color:#e8a08f}
+  #loader.err .ld-bar{opacity:.25}
+
+  /* ---------- top HUD ---------- */
+  .hud-top{position:fixed;top:0;left:0;right:0;z-index:7;display:flex;align-items:flex-start;
+    justify-content:space-between;gap:16px;padding:18px 22px;
+    padding-top:max(18px,env(safe-area-inset-top));pointer-events:none}
+  .home{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+    font-family:var(--mono);font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:#cdd9e1;
+    background:rgba(6,9,12,.5);border:1px solid rgba(210,224,235,.16);padding:7px 13px 7px 11px;
+    border-radius:2px;backdrop-filter:blur(8px);transition:.2s}
+  .home:hover{color:#fff;border-color:rgba(210,224,235,.42);background:rgba(14,19,25,.68)}
+  .home svg{display:block;color:var(--red)}
+  .hud-left{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+  .hint{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:#6b7883;text-transform:uppercase;
+    margin-top:10px;text-align:right}
+  #sound{pointer-events:auto;position:fixed;right:20px;bottom:16px;z-index:7;font-family:var(--mono);
+    font-size:10px;letter-spacing:.18em;color:#6f7d88;background:rgba(6,9,12,.55);border:1px solid rgba(210,224,235,.14);
+    padding:7px 10px;border-radius:2px;cursor:pointer;transition:.2s}
+  #sound:hover{color:var(--bone);border-color:rgba(210,224,235,.4)}
+
+  /* ---------- technique panel ---------- */
+  .panel{position:fixed;z-index:6;left:0;top:0;bottom:0;width:368px;padding:94px 34px 330px 30px;
+    display:flex;flex-direction:column;justify-content:center;pointer-events:none;
+    background:linear-gradient(100deg,rgba(4,6,9,.95) 30%,rgba(4,6,9,.8) 66%,rgba(4,6,9,0) 100%);
+    opacity:0;transform:translateX(-16px);transition:opacity .55s ease,transform .55s cubic-bezier(.16,.84,.24,1)}
+  .panel.on{opacity:1;transform:none}
+  .panel::before{content:"";position:absolute;left:0;top:96px;bottom:34px;width:1px;
+    background:linear-gradient(180deg,transparent,var(--red),rgba(200,69,47,.12) 70%,transparent)}
+  .p-head{display:flex;align-items:center;gap:11px;font-family:var(--mono);font-size:9.5px;
+    letter-spacing:.28em;text-transform:uppercase;color:#b9c7d1}
+  .p-head span:first-child{color:var(--red)}
+  .p-head i{flex:1;height:1px;background:linear-gradient(90deg,rgba(210,224,235,.34),transparent)}
+  .panel h2{font-family:var(--serif);font-size:38px;line-height:1.02;letter-spacing:-.02em;margin:14px 0 6px;font-weight:500}
+  .panel h2 em{font-style:italic;color:var(--red)}
+  .p-sub{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:#77858f;text-transform:uppercase;margin-bottom:16px}
+  .p-body{max-height:min(40vh,360px);overflow:auto;padding-right:6px;scrollbar-width:thin}
+  .sec{margin:0 0 15px}
+  .sec>b{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.26em;color:#707d87;
+    text-transform:uppercase;margin-bottom:6px}
+  .sec p,.sec li{font-size:13.5px;line-height:1.64;color:#cdd8e0;margin:0 0 6px}
+  .sec ul{margin:0;padding-left:0;list-style:none}
+  .sec li{padding-left:16px;position:relative}
+  .sec li::before{content:"";position:absolute;left:0;top:9px;width:7px;height:1px;background:rgba(200,69,47,.75)}
+  .w{display:inline-block;opacity:0;transform:translateY(6px);filter:blur(4px);margin-right:.28em;
+    animation:wordIn .5s cubic-bezier(.16,.84,.24,1) forwards}
+  @keyframes wordIn{to{opacity:1;transform:none;filter:none}}
+
+  /* ---------- nodes ---------- */
+  #nodes{position:fixed;inset:0;z-index:5;pointer-events:none}
+  .node{position:absolute;pointer-events:auto;cursor:pointer;background:rgba(8,11,15,.5);
+    border:0;border-left:2px solid rgba(200,69,47,.55);
+    padding:7px 12px 7px 10px;display:flex;align-items:center;gap:9px;
+    backdrop-filter:blur(8px);box-shadow:0 6px 22px rgba(0,0,0,.35),inset 0 0 0 1px rgba(214,228,238,.10);
+    transition:transform .25s cubic-bezier(.16,.84,.24,1),box-shadow .25s,background .25s}
+  .node:hover{transform:translateY(-2px);background:rgba(14,19,25,.66);
+    box-shadow:0 10px 28px rgba(0,0,0,.5),inset 0 0 0 1px rgba(214,228,238,.28)}
+  .node.on{background:rgba(30,12,10,.7);border-left-color:var(--red);
+    box-shadow:0 8px 26px rgba(0,0,0,.5),inset 0 0 0 1px rgba(200,69,47,.55)}
+  .node .code{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:rgba(200,69,47,.95)}
+  .node .nm{font-size:12.5px;letter-spacing:.02em;color:#e6eef3;white-space:nowrap}
+  .node .nm small{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.18em;color:#6d7a85;
+    text-transform:uppercase;margin-top:2px}
+  .node.on .nm{color:#fff}
+  .node.on .nm small{color:#a0817b}
+  .node.guard{border-left-color:rgba(214,228,238,.4)}
+  .node.guard.on{background:rgba(12,16,21,.75);border-left-color:var(--bone)}
+
+  /* ---------- desktop ad slot (below the technique panel) ---------- */
+  .ad-slot{position:fixed;left:30px;bottom:24px;width:308px;z-index:6;
+    display:none;pointer-events:auto}
+  @media (min-width:901px){.ad-slot.on{display:block}}
+  .ad-slot .ad-label{font-family:var(--mono);font-size:8px;letter-spacing:.22em;
+    text-transform:uppercase;color:#57646f;margin-bottom:6px}
+  .ad-slot ins.adsbygoogle{background:rgba(6,10,14,.4);border-radius:2px}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:900px){
+    /* bottom banner: the node tray moves to the top, the bottom edge is the ad */
+    .ad-slot{left:0;right:0;bottom:0;width:auto;padding-bottom:env(safe-area-inset-bottom)}
+    .ad-slot.on{display:block}
+    .ad-slot .ad-label{font-size:7px;margin-bottom:3px;padding-left:8px}
+    .ad-slot ins.adsbygoogle{height:52px;max-height:52px!important;border-radius:0}
+    .hud-top{padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top))}
+    .home{font-size:9px;letter-spacing:.2em;padding:6px 11px 6px 9px}
+    .hint{display:none}
+    /* the technique panel stays in the markup for SEO, but must not cover the
+       stage on small screens — hidden visually, still readable by crawlers */
+    .panel,.panel.on{position:absolute;left:0;top:0;width:1px;height:1px;max-height:none;
+      padding:0;margin:-1px;overflow:hidden;background:none;opacity:1;transform:none;
+      clip:rect(0 0 0 0);clip-path:inset(50%);white-space:normal;pointer-events:none}
+    .panel::before{display:none}
+    .node{padding:6px 9px 6px 7px;gap:6px}
+    .node .nm{font-size:10.5px}
+    .node .nm small{display:none}
+    .node .code{font-size:8.5px}
+    #sound{right:14px;bottom:auto;top:max(12px,env(safe-area-inset-top));font-size:9px;padding:6px 9px}
+  }
+</style>
 <!-- Google AdSense -->
 <meta name="google-adsense-account" content="ca-pub-8470399807799168" />
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8470399807799168" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="./assets/base.css?v=2" />
+<link rel="stylesheet" href="../../assets/base.css?v=2" />
 </head>
 <body>
+<h1 class="sr-only">Boxing &amp; Kickboxing Heavy Bag Simulator</h1>
+<canvas id="stage"></canvas>
+<div id="vignette"></div>
+<div id="flash"></div>
 
-<header class="site-head">
-  <div class="wrap">
-    <a class="logo" href="./index.html" aria-label="SilentJab home">
-      <span class="logo-mark" aria-hidden="true">
-        <img src="./assets/img/glove.png" srcset="./assets/img/glove.png 1x, ./assets/img/glove@2x.png 2x, ./assets/img/glove@3x.png 3x" alt="" width="30" height="20">
-      </span>
-      <span class="logo-text">SilentJab</span>
-    </a>
-    <nav class="nav" aria-label="Main">
-      <a href="./moves/" data-section="moves">Moves</a>
-      <a href="./combos/" data-section="combos">Combos</a>
-      <a href="./training/" data-section="training">Training</a>
-      <a href="./sport/" data-section="sport">Sport</a>
-      <a href="./fight/" data-section="fight">Fight</a>
-    </nav>
+<div id="loader" class="pending" role="status" aria-live="polite">
+  <div class="ld-name" id="ldName">Loading the <em>heavy bag</em></div>
+  <div class="ld-bar"><i id="ldBar"></i></div>
+  <div class="ld-note" id="ldNote">0%</div>
+</div>
+
+<header class="hud-top">
+  <div class="hud-left">
+    <a class="home" href="./home.html" aria-label="Back to home">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.8V21h13V9.8"/><path d="M10 21v-6h4v6"/></svg>
+      Home</a>
   </div>
+  <div class="hint" id="hint">drag to look · scroll to zoom · double-click to reset</div>
 </header>
-<script src="./assets/site-nav.js"></script>
 
-<main class="wrap">
+<div id="nodes"></div>
 
-  <section class="hero">
-    <div class="hero-grid">
+<aside class="panel" id="panel" aria-live="polite">
+  <div class="p-head"><span id="pCode">00</span><i></i><span id="pTag">stance</span></div>
+  <h2 id="pName">Orthodox <em>Guard</em></h2>
+  <div class="p-sub" id="pSub">left hand leads · right hand loads</div>
+  <div class="p-body" id="pBody"></div>
+</aside>
 
-      <!-- Left: hero tutorial stage (auto combo + part-by-part callouts) -->
-      <div class="stage hero-stage" id="demo" aria-label="Punch demo area">
-        <canvas id="stage-canvas"></canvas>
-        <div class="stage-bar" id="stage-bar" role="toolbar" aria-label="Play a move" hidden></div>
-        <div class="stage-loading" id="stage-loading">
-          <div class="ring"></div>
-          <span id="stage-loading-text">Loading the fighter…</span>
-        </div>
-        <div class="stage-error" id="stage-error" hidden></div>
-      </div>
+<!-- Manual ad unit (desktop only). Active slot id lives in data-ad-slot below. -->
+<div class="ad-slot" id="adSlot">
+  <div class="ad-label">Advertisement</div>
+  <ins class="adsbygoogle"
+       style="display:block"
+       data-ad-client="ca-pub-8470399807799168"
+       data-ad-slot="9673059937"
+       data-ad-format="horizontal"></ins>
+</div>
 
-      <!-- Right: copy -->
-      <div class="hero-copy">
-        <div class="kicker">Play · Watch · Learn</div>
-        <h1>A boxing &amp; kickboxing simulator you can play right now <em>— and the fight techniques behind every strike</em></h1>
-        <div class="hero-cta">
-          <a class="cta-btn" href="./training/simulator/">Boxing &amp; kickboxing — heavy bag simulator&nbsp;→</a>
-          <a class="cta-btn" href="./fight/game/">Fight game online — watch two fighters go at it&nbsp;→</a>
-        </div>
-        <p>
-          The stage runs the core four — jab, cross, right hook, left uppercut — on its own. Each
-          punch freezes on its furthest frame and walks you through the fist, the guard hand, the
-          hips and both feet, one callout at a time. Orbit it, slow it down, or pause on a beat, then
-          open a move page for the full technique notes.
-        </p>
-        <div class="quick">
-          <a class="chip" href="./moves/jab.html">Jab</a>
-          <a class="chip" href="./moves/cross.html">Cross</a>
-          <a class="chip" href="./moves/leadhook.html">Lead hook</a>
-          <a class="chip" href="./moves/rearhook.html">Rear hook</a>
-          <a class="chip" href="./moves/leaduppercut.html">Lead uppercut</a>
-          <a class="chip" href="./moves/rearuppercut.html">Rear uppercut</a>
-        </div>
-      </div>
+<button id="sound" type="button">SOUND · ON</button>
 
-    </div>
-
-  </section>
-
-  <section class="section" id="training">
-    <div class="section-head">
-      <div>
-        <h2>Training labs</h2>
-        <p>Five full-screen scenes to actually use the punches on — a boxing and kickboxing heavy bag in the rain, a single punch landing on a live defender, a boxer-vs-kickboxer bout, and a four-chapter fight that shows how the moves chain together. Free, in the browser, no download. <a href="./training/">See all training →</a></p>
-      </div>
-      <div class="count">05 labs</div>
-    </div>
-
-    <ul class="lab-list">
-      <li>
-        <a class="lab-row" href="./training/simulator/">
-          <span class="lab-idx">01</span>
-          <span class="lab-body">
-            <strong>Heavy Bag Simulator</strong>
-            <span>Boxing and kickboxing on one bag — thirteen strikes, from jab to roundhouse, thrown in a flooded yard while thunder answers every shot.</span>
-          </span>
-          <span class="lab-tag">boxing · kickboxing</span>
-          <span class="lab-go" aria-hidden="true">→</span>
-        </a>
-      </li>
-      <li>
-        <a class="lab-row" href="./training/punch-demo/">
-          <span class="lab-idx">02</span>
-          <span class="lab-body">
-            <strong>Live Punch Demo</strong>
-            <span>Pick a punch and watch it land on a defender who flinches, folds and resets — then step through the mechanics a frame at a time.</span>
-          </span>
-          <span class="lab-tag">punch demo</span>
-          <span class="lab-go" aria-hidden="true">→</span>
-        </a>
-      </li>
-      <li>
-        <a class="lab-row" href="./training/boxing-vs-kickboxing/">
-          <span class="lab-idx">03</span>
-          <span class="lab-body">
-            <strong>Boxing vs Kickboxing</strong>
-            <span>Roundhouse and flying kicks against the boxing guard, until he closes the range and finishes with a jab-cross-uppercut.</span>
-          </span>
-          <span class="lab-tag">range battle</span>
-          <span class="lab-go" aria-hidden="true">→</span>
-        </a>
-      </li>
-      <li>
-        <a class="lab-row" href="./training/benefits-of-boxing/">
-          <span class="lab-idx">04</span>
-          <span class="lab-body">
-            <strong>The Benefits of Boxing &amp; Kickboxing Workout</strong>
-            <span>She knocks out disease, weakness, hopelessness and failure one strike at a time — every jab, cross, kick and knee explained.</span>
-          </span>
-          <span class="lab-tag">why train</span>
-          <span class="lab-go" aria-hidden="true">→</span>
-        </a>
-      </li>
-      <li>
-        <a class="lab-row" href="./training/fight-techniques/">
-          <span class="lab-idx">05</span>
-          <span class="lab-body">
-            <strong>Fight Techniques</strong>
-            <span>A four-chapter bout that chains jab, cross, hooks and kicks into one complete fighting system — ending with the hands-to-head-kick knockout.</span>
-          </span>
-          <span class="lab-tag">full system</span>
-          <span class="lab-go" aria-hidden="true">→</span>
-        </a>
-      </li>
-    </ul>
-  </section>
-
-  <section class="section" id="moves">
-    <div class="section-head">
-      <div>
-        <h2>Basic moves</h2>
-        <p>Six real boxing &amp; kickboxing moves live in the moves library — each card opens its own demo page: the punch plays automatically, you can replay it in slow motion, and read the technique notes beside the fighter. <a href="./moves/">See all moves →</a></p>
-      </div>
-      <div class="count">06 demos</div>
-    </div>
-
-    <div class="grid">
-
-      <a class="card" href="./moves/jab.html">
-        <span class="ico ico-fig" aria-hidden="true"><img src="./assets/img/moves/fig-jab.png" alt="" width="52" height="56" loading="lazy" decoding="async"></span>
-        <h3>Jab <span class="arrow">→</span></h3>
-        <p>The lead-hand straight. Fastest punch you own: measures distance, blinds the guard, and gets back before the counter arrives.</p>
-        <div class="meta"><span class="tag">demo</span><span>#1 · lead hand</span></div>
-      </a>
-
-      <a class="card" href="./moves/cross.html">
-        <span class="ico ico-fig" aria-hidden="true"><img src="./assets/img/moves/fig-cross.png" alt="" width="52" height="56" loading="lazy" decoding="async"></span>
-        <h3>Cross <span class="arrow">→</span></h3>
-        <p>The rear-hand straight and your first power punch: floor, hip and shoulder driving through one straight line.</p>
-        <div class="meta"><span class="tag">demo</span><span>#2 · rear hand</span></div>
-      </a>
-
-      <a class="card" href="./moves/leadhook.html">
-        <span class="ico ico-fig" aria-hidden="true"><img src="./assets/img/moves/fig-leadhook.png" alt="" width="52" height="56" loading="lazy" decoding="async"></span>
-        <h3>Lead hook <span class="arrow">→</span></h3>
-        <p>A tight horizontal arc from the lead hand that goes around the guard instead of through it.</p>
-        <div class="meta"><span class="tag">demo</span><span>#3 · lead hand</span></div>
-      </a>
-
-      <a class="card" href="./moves/rearhook.html">
-        <span class="ico ico-fig" aria-hidden="true"><img src="./assets/img/moves/fig-rearhook.png" alt="" width="52" height="56" loading="lazy" decoding="async"></span>
-        <h3>Rear hook <span class="arrow">→</span></h3>
-        <p>The heaviest hook you own: the whole rear leg and hip rotate behind a swinging fist aimed at the jaw.</p>
-        <div class="meta"><span class="tag">demo</span><span>#4 · rear hand</span></div>
-      </a>
-
-      <a class="card" href="./moves/leaduppercut.html">
-        <span class="ico ico-fig" aria-hidden="true"><img src="./assets/img/moves/fig-leaduppercut.png" alt="" width="52" height="56" loading="lazy" decoding="async"></span>
-        <h3>Lead uppercut <span class="arrow">→</span></h3>
-        <p>A short vertical punch from the lead hand that splits a high guard from underneath.</p>
-        <div class="meta"><span class="tag">demo</span><span>#5 · lead hand</span></div>
-      </a>
-
-      <a class="card" href="./moves/rearuppercut.html">
-        <span class="ico ico-fig" aria-hidden="true"><img src="./assets/img/moves/fig-rearuppercut.png" alt="" width="52" height="56" loading="lazy" decoding="async"></span>
-        <h3>Rear uppercut <span class="arrow">→</span></h3>
-        <p>The knockout punch from below: rear leg, hip and fist driving up through the chin in one line.</p>
-        <div class="meta"><span class="tag">demo</span><span>#6 · rear hand</span></div>
-      </a>
-
-    </div>
-  </section>
-
-  <section class="section" id="combos">
-    <div class="section-head">
-      <div>
-        <h2>Basic combinations</h2>
-        <p>Ten real boxing &amp; kickboxing combos live in the combo library; the six most-used are below. Each is one seamless animation — the fighter starts from idle guard, throws every punch in sequence with no backward recovery between strikes, and the transitions blend smoothly, just like a live fighter. Press any card to watch. <a href="./combos/">See all ten combos →</a></p>
-      </div>
-      <div class="count">06 of 10</div>
-    </div>
-
-    <div class="grid">
-
-      <a class="card" href="./combos/combo_jab_cross.html">
-        <span class="fig-strip" aria-hidden="true"><img src="./assets/img/moves/fig-jab.png" alt="" width="36" height="48" loading="lazy" decoding="async"><i>&rarr;</i><img src="./assets/img/moves/fig-cross.png" alt="" width="36" height="48" loading="lazy" decoding="async"></span>
-        <h3>Jab-Cross <span class="arrow">→</span></h3>
-        <p>The classic 1-2: lead-hand jab to occupy the guard, rear-hand cross to land the power. The first combo every boxer learns.</p>
-        <div class="meta"><span class="tag">combo</span><span>1-2 · two punches</span></div>
-      </a>
-
-      <a class="card" href="./combos/combo_jab_cross_hook.html">
-        <span class="fig-strip" aria-hidden="true"><img src="./assets/img/moves/fig-jab.png" alt="" width="36" height="48" loading="lazy" decoding="async"><i>&rarr;</i><img src="./assets/img/moves/fig-cross.png" alt="" width="36" height="48" loading="lazy" decoding="async"><i>&rarr;</i><img src="./assets/img/moves/fig-leadhook.png" alt="" width="36" height="48" loading="lazy" decoding="async"></span>
-        <h3>Jab-Cross-Hook <span class="arrow">→</span></h3>
-        <p>The 1-2-3: jab to open, cross to load, lead hook to finish on the inside. Three punches, three angles, one flow.</p>
-        <div class="meta"><span class="tag">combo</span><span>1-2-3 · three punches</span></div>
-      </a>
-
-      <a class="card" href="./combos/combo_jab_cross_leadhook_rearhook.html">
-        <span class="fig-strip" aria-hidden="true"><img src="./assets/img/moves/fig-jab.png" alt="" width="36" height="48" loading="lazy" decoding="async"><i>&rarr;</i><img src="./assets/img/moves/fig-cross.png" alt="" width="36" height="48" loading="lazy" decoding="async"><i>&rarr;</i><img src="./assets/img/moves/fig-leadhook.png" alt="" width="36" height="48" loading="lazy" decoding="async"><i>&rarr;</i><img src="./assets/img/moves/fig-rearhook.png" alt="" width="36" height="48" loading="lazy" decoding="async"></span>
-        <h3>Jab-Cross-Lead Hook-Rear Hook <span class="arrow">→</span></h3>
-        <p>Four-punch combo: 1-2-3-4 — both hooks, both sides of the guard. Maximum pressure with no escape lane.</p>
-        <div class="meta"><span class="tag">combo</span><span>1-2-3-4 · four punches</span></div>
-      </a>
-
-      <a class="card" href="./combos/combo_jab_jab_cross.html">
-        <span class="fig-strip" aria-hidden="true"><img src="./assets/img/moves/fig-jab.png" alt="" width="36" height="48" loading="lazy" decoding="async"><i>&rarr;</i><img src="./assets/img/moves/fig-jab.png" alt="" width="36" height="48" loading="lazy" decoding="async"><i>&rarr;</i><img src="./assets/img/moves/fig-cross.png" alt="" width="36" height="48" loading="lazy" decoding="async"></span>
-        <h3>Jab-Jab-Cross <span class="arrow">→</span></h3>
-        <p>Double jab to break rhythm, cross to capitalize. The second jab disrupts the opponent's counter timing.</p>
-        <div class="meta"><span class="tag">combo</span><span>1-1-2 · three punches</span></div>
-      </a>
-
-      <a class="card" href="./combos/combo_jab_cross_leadhook_cross.html">
-        <span class="fig-strip" aria-hidden="true"><img src="./assets/img/moves/fig-jab.png" alt="" width="36" height="48" loading="lazy" decoding="async"><i>&rarr;</i><img src="./assets/img/moves/fig-cross.png" alt="" width="36" height="48" loading="lazy" decoding="async"><i>&rarr;</i><img src="./assets/img/moves/fig-leadhook.png" alt="" width="36" height="48" loading="lazy" decoding="async"><i>&rarr;</i><img src="./assets/img/moves/fig-cross.png" alt="" width="36" height="48" loading="lazy" decoding="async"></span>
-        <h3>Jab-Cross-Lead Hook-Cross <span class="arrow">→</span></h3>
-        <p>Four-punch flow: 1-2-3-2 — the cross returns to finish what the hook started. Each punch loads the next.</p>
-        <div class="meta"><span class="tag">combo</span><span>1-2-3-2 · four punches</span></div>
-      </a>
-
-      <a class="card" href="./combos/combo_jab_cross_leaduppercut.html">
-        <span class="fig-strip" aria-hidden="true"><img src="./assets/img/moves/fig-jab.png" alt="" width="36" height="48" loading="lazy" decoding="async"><i>&rarr;</i><img src="./assets/img/moves/fig-cross.png" alt="" width="36" height="48" loading="lazy" decoding="async"><i>&rarr;</i><img src="./assets/img/moves/fig-leaduppercut.png" alt="" width="36" height="48" loading="lazy" decoding="async"></span>
-        <h3>Jab-Cross-Lead Uppercut <span class="arrow">→</span></h3>
-        <p>Three-punch combo that splits a high guard from underneath: jab, cross, then the lead uppercut drives up through the gap.</p>
-        <div class="meta"><span class="tag">combo</span><span>1-2-5 · three punches</span></div>
-      </a>
-
-    </div>
-  </section>
-
-  <section class="section" id="sport">
-    <div class="section-head">
-      <div>
-        <h2>Sport &amp; fitness basics</h2>
-        <p>Five exercise fundamentals live in the sport library — bodyweight holds, squats, barbell work and the loaded carry that Hyrox and CrossFit race on. Each card opens its own 3D page: the movement loops on stage, the checkpoints are annotated on the body, and tapping a muscle lights it up on the athlete. <a href="./sport/">See all sport basics →</a></p>
-      </div>
-      <div class="count">05 demos</div>
-    </div>
-
-    <div class="grid">
-
-      <a class="card" href="./sport/push-up/">
-        <span class="ico ico-fig" aria-hidden="true"><img src="./assets/img/sport/fig-pushup.png" alt="" width="52" height="56" loading="lazy" decoding="async"></span>
-        <h3>Push-Up <span class="arrow">→</span></h3>
-        <p>The standard rep: hands under the shoulders, one straight line from heels to head, chest to a fist off the floor — and the muscles lighting up as it moves.</p>
-        <div class="meta"><span class="tag">3D demo</span><span>chest · triceps · core</span></div>
-      </a>
-
-      <a class="card" href="./sport/air-squat/">
-        <span class="ico ico-fig" aria-hidden="true"><img src="./assets/img/sport/fig-squat.png" alt="" width="52" height="56" loading="lazy" decoding="async"></span>
-        <h3>Air Squat <span class="arrow">→</span></h3>
-        <p>The bodyweight squat: hips back and down below the knees, knees tracking the toes, heels glued to the floor — with every working muscle lit on the athlete.</p>
-        <div class="meta"><span class="tag">3D demo</span><span>quads · glutes · core</span></div>
-      </a>
-
-      <a class="card" href="./sport/plank/">
-        <span class="ico ico-fig" aria-hidden="true"><img src="./assets/img/sport/fig-plank.png" alt="" width="52" height="56" loading="lazy" decoding="async"></span>
-        <h3>Plank <span class="arrow">→</span></h3>
-        <p>The static hold: elbows under the shoulders, hips level, heels pushed back — one straight line from head to toes, with the bracing muscles lit on the athlete.</p>
-        <div class="meta"><span class="tag">3D demo</span><span>core · glutes · quads</span></div>
-      </a>
-
-      <a class="card" href="./sport/back-squat/">
-        <span class="ico ico-fig" aria-hidden="true"><img src="./assets/img/sport/fig-backsquat.png" alt="" width="52" height="56" loading="lazy" decoding="async"></span>
-        <h3>Back Squat <span class="arrow">→</span></h3>
-        <p>The barbell king lift: bar on the rear-delts shelf, hips below the knees, the bar travelling a straight line over mid-foot — with the loading muscles lit on the athlete.</p>
-        <div class="meta"><span class="tag">3D demo</span><span>quads · glutes · core</span></div>
-      </a>
-
-      <a class="card" href="./sport/farmer-carry/">
-        <span class="ico ico-fig" aria-hidden="true"><img src="./assets/img/sport/fig-farmercarry.png" alt="" width="52" height="56" loading="lazy" decoding="async"></span>
-        <h3>Farmer's Carry <span class="arrow">→</span></h3>
-        <p>The loaded walk: handle centred in the palm, shoulders pinned down, ribs over the pelvis, short quiet steps — the Hyrox and CrossFit grip-and-trunk test.</p>
-        <div class="meta"><span class="tag">3D demo</span><span>forearms · traps · core</span></div>
-      </a>
-
-    </div>
-  </section>
-
-</main>
-
-<footer class="site-foot">
-  <span>© 2026 SilentJab — a boxing &amp; kickboxing simulator and fight techniques reference for striking sports.</span>
-  <span><a href="./index.html">Home</a> · <a href="./moves/">Moves</a> · <a href="./combos/">Combos</a> · <a href="./training/">Training</a> · <a href="./sport/">Sport</a> · <a href="./guides/">Guides</a> · <a href="./contact/">Contact</a> · <a href="./about/">About</a> · <a href="./privacy/">Privacy</a> · <a href="./terms/">Terms</a> · <a href="./sourcing/">Sourcing &amp; China Buying Guide</a></span>
-</footer>
-
-<!-- Homepage stage: the six basic punches, idle loops between them -->
-<script>
-window.STAGE = {
-  buttons: ['jab', 'cross', 'lead-hand-hook', 'back-hand-hook', 'lead-hand-uppercut', 'back-hand-uppercut']
-};
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three/three.module.min.js",
+    "three/addons/": "../../vendor/three/addons/"
+  }
+}
 </script>
-<script type="module" src="./assets/hero-stage.js?v=29"></script>
+<script type="module" src="./training/simulator/app.js?v=40"></script>
 </body>
 </html>
